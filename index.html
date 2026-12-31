@@ -39,7 +39,7 @@
   <p>每天 15–20 个词句 · 点卡片看中文 · 标记“记住了”会记录进度</p>
 </header>
 <main>
-  <div class="bar"><span id="counter"></span><span id="known"></span></div>
+  <div class="bar"><span id="lesson"></span><span id="counter"></span><span id="known"></span></div>
   <div class="flashcard" id="card" title="点击翻面">
     <div class="es" id="es"></div>
     <div class="zh" id="zh"></div>
@@ -62,29 +62,74 @@
 <footer>Hecho con ♥ para aprender español cada día.</footer>
 
 <script>
-// 第 1 天：问候与自我介绍（之后每天把新词句加到这个数组里）
-const seedCards = [
-  ["Hola, ¿qué tal?", "你好，最近怎么样？"],
-  ["Muy bien, gracias. ¿Y tú?", "很好，谢谢。你呢？"],
-  ["Me llamo Liu.", "我叫 Liu。"],
-  ["Soy de China.", "我来自中国。"],
-  ["Vivo en China.", "我住在中国。"],
-  ["Trabajo en la industria del automóvil.", "我在汽车行业工作。"],
-  ["Hablo chino e inglés.", "我说中文和英语。"],
-  ["Estoy aprendiendo español.", "我正在学西班牙语。"],
-  ["Encantado de conocerte.", "很高兴认识你。"],
-  ["¿De dónde eres?", "你来自哪里？"],
-  ["¿A qué te dedicas?", "你是做什么工作的？"],
-  ["¿Cuánto tiempo llevas aquí?", "你来这里多久了？"],
-  ["Llevo dos días aquí.", "我来这里两天了。"],
-  ["¿Puedes hablar más despacio, por favor?", "你能说慢一点吗？"],
-  ["No entiendo. ¿Puedes repetir?", "我没听懂，能重复一下吗？"],
-  ["¿Cómo se dice esto en español?", "这个用西班牙语怎么说？"],
-  ["Muchas gracias por tu ayuda.", "非常感谢你的帮助。"],
-  ["Hasta luego. ¡Que tengas un buen día!", "回头见，祝你今天愉快！"]
+// 按课次分组：每日课程新词句追加到对应课次，不重复添加
+const lessons = [
+  { day: 1, date: "2026-12-29", theme: "问候与自我介绍", cards: [
+    ["Hola, ¿qué tal?", "你好，最近怎么样？"],
+    ["Muy bien, gracias. ¿Y tú?", "很好，谢谢。你呢？"],
+    ["Me llamo Alex.", "我叫 Alex。"],
+    ["Soy de China.", "我来自中国。"],
+    ["Vivo en China.", "我住在中国。"],
+    ["Trabajo en la industria del automóvil.", "我在汽车行业工作。"],
+    ["Hablo chino e inglés.", "我说中文和英语。"],
+    ["Estoy aprendiendo español.", "我正在学西班牙语。"],
+    ["Encantado de conocerte.", "很高兴认识你。"],
+    ["¿De dónde eres?", "你来自哪里？"],
+    ["¿A qué te dedicas?", "你是做什么工作的？"],
+    ["¿Cuánto tiempo llevas aquí?", "你来这里多久了？"],
+    ["Llevo dos días aquí.", "我来这里两天了。"],
+    ["¿Puedes hablar más despacio, por favor?", "你能说慢一点吗？"],
+    ["No entiendo. ¿Puedes repetir?", "我没听懂，能重复一下吗？"],
+    ["¿Cómo se dice esto en español?", "这个用西班牙语怎么说？"],
+    ["Muchas gracias por tu ayuda.", "非常感谢你的帮助。"],
+    ["Hasta luego. ¡Que tengas un buen día!", "回头见，祝你今天愉快！"]
+  ]},
+  { day: 2, date: "2026-12-30", theme: "国籍、职业与 ser", cards: [
+    ["Soy chino.", "我是中国人。"],
+    ["¿Eres español o mexicano?", "你是西班牙人还是墨西哥人？"],
+    ["Ella es uzbeka.", "她是乌兹别克斯坦人。"],
+    ["Él es ingeniero.", "他是工程师。"],
+    ["La profesora es de España.", "这位女老师来自西班牙。"],
+    ["El médico es muy amable.", "这位医生很友好。"],
+    ["Somos estudiantes de español.", "我们是西班牙语学生。"],
+    ["¿Son ustedes clientes o socios?", "你们是客户还是合作伙伴？"],
+    ["Mi jefe es chino también.", "我的老板也是中国人。"],
+    ["La empresa es grande.", "这家公司很大。"],
+    ["El coche es nuevo y eléctrico.", "这辆车是新的、电动的。"],
+    ["Este coche es de China.", "这辆车来自中国。"],
+    ["¿Cuál es tu profesión?", "你的职业是什么？"],
+    ["Él es gerente de ventas.", "他是销售经理。"],
+    ["Ella trabaja en una oficina.", "她在办公室工作。"],
+    ["Nosotros trabajamos con clientes extranjeros.", "我们和外国客户一起工作。"],
+    ["¿Trabajas en una fábrica o en una tienda?", "你在工厂还是商店工作？"],
+    ["Es un placer trabajar contigo.", "很高兴和你一起工作。"]
+  ]},
+  { day: 3, date: "2026-12-31", theme: "数字与时间", cards: [
+    ["¿Qué hora es?", "现在几点？"],
+    ["Es la una.", "一点。"],
+    ["Son las ocho de la mañana.", "早上八点。"],
+    ["Son las tres y media de la tarde.", "下午三点半。"],
+    ["Son las siete menos cuarto.", "差一刻七点（6:45）。"],
+    ["Tengo una reunión a las diez.", "我十点有个会议。"],
+    ["La clase empieza a las ocho.", "课八点开始。"],
+    ["Termino el trabajo a las seis.", "我六点结束工作。"],
+    ["Hoy es jueves.", "今天是星期四。"],
+    ["Mañana es viernes.", "明天是星期五。"],
+    ["Hay veinte coches en la tienda.", "店里有二十辆车。"],
+    ["Necesito tres días.", "我需要三天。"],
+    ["Son cinco personas en mi equipo.", "我的团队有五个人。"],
+    ["El precio es quince mil dólares.", "价格是一万五千美元。"],
+    ["Tengo treinta minutos para estudiar.", "我有三十分钟学习。"],
+    ["Estudio español todos los días.", "我每天学西班牙语。"],
+    ["¿A qué hora sales?", "你几点出发？"],
+    ["Salgo a las nueve menos diez.", "我差十分九点出发。"]
+  ]}
 ];
+const seedCards = lessons.flatMap(l => l.cards.map(c => [...c, `第 ${l.day} 天 · ${l.theme}`]));
 
-let cards = JSON.parse(localStorage.getItem("esCards") || "null") || seedCards.slice();
+let stored = JSON.parse(localStorage.getItem("esCards") || "null") || [];
+let cards = seedCards.slice();
+for (const c of stored) { if (!cards.some(x => x[0] === c[0])) cards.push(c); }
 let known = new Set(JSON.parse(localStorage.getItem("esKnown") || "[]"));
 let i = 0;
 
@@ -94,10 +139,11 @@ function save() {
   localStorage.setItem("esKnown", JSON.stringify([...known]));
 }
 function render() {
-  const [es, zh] = cards[i];
+  const [es, zh, lesson] = cards[i];
   document.getElementById("es").textContent = es;
   document.getElementById("zh").textContent = zh;
   cardEl.classList.remove("show");
+  document.getElementById("lesson").textContent = lesson || "自加词句";
   document.getElementById("counter").textContent = `第 ${i + 1} / ${cards.length} 张`;
   document.getElementById("known").textContent = `已记住 ${known.size} 句`;
   document.getElementById("mark").textContent = known.has(es) ? "✓ 已记住（点取消）" : "✓ 记住了";
